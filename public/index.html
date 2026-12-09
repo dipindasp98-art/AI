@@ -3,49 +3,489 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Video Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Studio | Workspace</title>
 <style>
+:root{
+ --bg:#090d18;--panel:#111827;--card:#151f31;
+ --border:#29364c;--text:#f3f5fb;--muted:#94a3b8;
+ --accent:#8875ff;--accent2:#6654e8;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f4f6ff;font-family:Arial,sans-serif}
-header{padding:22px 6%;border-bottom:1px solid #283149}
-h1{font-size:25px;margin:0}
-main{max-width:1100px;margin:45px auto;padding:20px}
-.hero{padding:30px 0}
-.hero h2{font-size:38px;margin-bottom:10px}
-.muted{color:#9ca9c4}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#151e32;border:1px solid #2b3852;border-radius:14px;padding:23px}
-.card h3{margin-top:0}
-button{background:#7565f6;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
-textarea{width:100%;min-height:120px;background:#0b1020;color:white;border:1px solid #394866;border-radius:8px;padding:14px;margin:12px 0}
-footer{padding:30px;text-align:center;color:#8995ac}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0d1423;border-right:1px solid var(--border);
+ padding:25px 17px;flex-shrink:0}
+.brand{font-size:20px;font-weight:800;padding:8px 10px 30px}
+.brand span{color:#a394ff}
+.navlabel{font-size:11px;color:var(--muted);padding:14px 12px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;
+ border:0;background:transparent;color:#b8c3d7;padding:13px;
+ border-radius:9px;text-align:left;margin:3px 0}
+.nav button:hover,.nav button.active{background:#222344;color:white}
+.nav button.active{border-left:3px solid var(--accent)}
+.sidebar-bottom{margin-top:55px;border-top:1px solid var(--border);
+ padding-top:20px;color:var(--muted);font-size:12px}
+.main{flex:1;min-width:0}
+.topbar{height:76px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 32px}
+.topbar strong{font-size:14px}
+.status{font-size:12px;color:#9eabbd}
+.content{max-width:1250px;margin:auto;padding:34px}
+h1{font-size:29px;margin:0 0 9px}
+h2{font-size:20px;margin:0 0 18px}
+h3{font-size:15px;margin:0 0 10px}
+p{color:var(--muted);line-height:1.6}
+.muted{color:var(--muted);font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.hero{margin-bottom:30px}
+.hero p{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:21px}
+.feature{min-height:145px;cursor:pointer;transition:.2s}
+.feature:hover{border-color:var(--accent);transform:translateY(-2px)}
+.feature .emoji{font-size:25px;margin-bottom:17px}
+.feature h3{font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:26px}
+.stat strong{font-size:25px;display:block;margin:10px 0}
+.section-title{display:flex;justify-content:space-between;
+ align-items:center;margin:30px 0 15px}
+.btn{border:0;background:var(--accent);color:white;
+ padding:12px 17px;border-radius:8px;font-weight:600}
+.btn:hover{background:var(--accent2)}
+.btn.secondary{background:#222d42;border:1px solid var(--border)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{margin:17px 0}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:9px}
+input,select,textarea{width:100%;padding:12px;
+ background:#0b1220;color:white;border:1px solid var(--border);
+ border-radius:8px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:135px;resize:vertical;line-height:1.6}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.create-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px}
+.preview{background:#080d17;border:1px dashed #47536b;border-radius:12px;
+ min-height:300px;display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:15px;overflow:hidden}
+.preview img{max-width:100%;max-height:340px;object-fit:contain;border-radius:8px}
+.preview-placeholder{color:var(--muted);font-size:13px}
+.mode{display:flex;gap:9px;margin-bottom:20px;flex-wrap:wrap}
+.mode button{background:#1a2538;color:#bac6d8;border:1px solid var(--border);
+ border-radius:8px;padding:11px 14px}
+.mode button.active{background:#30285c;border-color:var(--accent);color:white}
+.notice{background:#29233c;border:1px solid #55458c;color:#d4cbff;
+ border-radius:9px;padding:13px;font-size:12px;line-height:1.5;margin-top:15px}
+.upload{border:1px dashed #596680;border-radius:10px;padding:22px;
+ text-align:center;cursor:pointer;color:var(--muted)}
+.upload:hover{border-color:var(--accent)}
+.project{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:12px}
+.badge{font-size:11px;color:#b8aaff;background:#29234c;
+ border-radius:20px;padding:6px 10px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+footer{text-align:center;color:#65748a;padding:35px;font-size:12px}
+.mobile-menu{display:none}
+@media(max-width:850px){
+ .sidebar{width:195px}
+ .content{padding:23px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .create-layout{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{display:none}
+ .topbar{padding:0 17px}
+ .content{padding:20px 15px}
+ .grid,.stats{grid-template-columns:1fr 1fr}
+ .formgrid{grid-template-columns:1fr}
+ .hero h1{font-size:24px}
+ .mobile-menu{display:block}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>🎬 AI VIDEO STUDIO</h1>
-<p class="muted">Your personal AI filmmaking workspace</p>
-</header>
-<main>
-<section class="hero">
-<h2>Create videos with AI.</h2>
-<p class="muted">Your own personal video production platform.</p>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="brand">🎬 AI VIDEO <span>STUDIO</span></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="create">🎥 Create video</button>
+  <button data-page="projects">📁 My projects</button>
+  <button data-page="media">🖼 Media library</button>
+ </nav>
+ <div class="navlabel">PRODUCTION TOOLS</div>
+ <nav class="nav">
+  <button data-page="audio">🎙 Voice & Audio</button>
+  <button data-page="subtitles">💬 Subtitles</button>
+  <button data-page="export">📽 Export studio</button>
+ </nav>
+ <div class="navlabel">PREFERENCES</div>
+ <nav class="nav">
+  <button data-page="settings">⚙ Settings</button>
+ </nav>
+ <div class="sidebar-bottom">
+  PERSONAL EDITION<br><br>
+  AI Video Studio v1.0
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <strong>Personal filmmaking workspace</strong>
+  <span class="status">● Workspace ready</span>
+ </header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <div class="hero">
+  <p>WELCOME TO YOUR CREATIVE WORKSPACE</p>
+  <h1>Create something extraordinary.</h1>
+  <p>Plan, create and organize your AI video projects.</p>
+  <button class="btn" onclick="showPage('create')">＋ New video project</button>
+ </div>
+
+ <div class="stats">
+  <div class="card"><span class="muted">Projects this session</span><strong id="projectCount">0</strong><span class="muted">Created in this session</span></div>
+  <div class="card"><span class="muted">Video format</span><strong>9:16</strong><span class="muted">Vertical Shorts</span></div>
+  <div class="card"><span class="muted">Workspace</span><strong>Ready</strong><span class="muted">Frontend deployed</span></div>
+ </div>
+
+ <div class="section-title">
+  <h2>Production studio</h2>
+ </div>
+ <div class="grid">
+  <div class="card feature" onclick="showPage('create')">
+   <div class="emoji">🎥</div><h3>Text to Video</h3>
+   <p>Turn creative prompts into video projects.</p>
+  </div>
+  <div class="card feature" onclick="showPage('create','image')">
+   <div class="emoji">🖼️</div><h3>Image to Video</h3>
+   <p>Prepare images for AI animation.</p>
+  </div>
+  <div class="card feature" onclick="showPage('audio')">
+   <div class="emoji">🎙️</div><h3>AI Narration</h3>
+   <p>Prepare documentary voiceovers.</p>
+  </div>
+  <div class="card feature" onclick="showPage('audio')">
+   <div class="emoji">🎵</div><h3>Audio Studio</h3>
+   <p>Plan music and sound effects.</p>
+  </div>
+  <div class="card feature" onclick="showPage('subtitles')">
+   <div class="emoji">💬</div><h3>Subtitles</h3>
+   <p>Prepare caption workflows.</p>
+  </div>
+  <div class="card feature" onclick="showPage('export')">
+   <div class="emoji">📽️</div><h3>Video Export</h3>
+   <p>Configure Shorts and landscape exports.</p>
+  </div>
+ </div>
+
+ <div class="section-title"><h2>Recent projects</h2>
+ <button class="btn secondary" onclick="showPage('projects')">View all</button></div>
+ <div class="card empty" id="recentProjects">Your projects will appear here.</div>
 </section>
-<div class="grid">
-<div class="card"><h3>🎥 Text to Video</h3><p class="muted">Generate video scenes from text prompts.</p></div>
-<div class="card"><h3>🖼️ Image to Video</h3><p class="muted">Animate your images with AI.</p></div>
-<div class="card"><h3>🎙️ AI Narration</h3><p class="muted">Create documentary voiceovers.</p></div>
-<div class="card"><h3>🎵 Audio Studio</h3><p class="muted">Background music and sound effects.</p></div>
-<div class="card"><h3>💬 Subtitles</h3><p class="muted">Automatic subtitle generation.</p></div>
-<div class="card"><h3>📽️ Video Export</h3><p class="muted">Prepare videos for YouTube Shorts.</p></div>
+
+<!-- CREATE VIDEO -->
+<section class="page" id="create">
+ <div class="hero">
+  <p>VIDEO PRODUCTION</p>
+  <h1>Create a new video</h1>
+  <p>Configure your video project before connecting a generation engine.</p>
+ </div>
+ <div class="mode">
+  <button id="textMode" class="active" onclick="setMode('text')">🎥 Text to Video</button>
+  <button id="imageMode" onclick="setMode('image')">🖼 Image to Video</button>
+ </div>
+
+ <div class="create-layout">
+  <div class="card">
+   <h2>Project details</h2>
+   <div class="field">
+    <label>Project name</label>
+    <input id="projectName" placeholder="e.g. Earth Formation Documentary">
+   </div>
+   <div class="field">
+    <label>Video prompt</label>
+    <textarea id="prompt" placeholder="Describe the scene, camera movement, lighting, atmosphere and visual details..."></textarea>
+   </div>
+   <div id="imageUpload" class="field" style="display:none">
+    <label>Reference image</label>
+    <label class="upload" for="imageFile">＋ Choose an image from your computer
+     <input id="imageFile" type="file" accept="image/*" hidden>
+    </label>
+   </div>
+   <div class="formgrid">
+    <div class="field">
+     <label>Aspect ratio</label>
+     <select id="ratio">
+      <option value="9:16">9:16 – YouTube Shorts</option>
+      <option value="16:9">16:9 – Landscape</option>
+      <option value="1:1">1:1 – Square</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Resolution target</label>
+     <select id="resolution">
+      <option>1080p</option><option>4K</option><option>720p</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Duration</label>
+     <select id="duration">
+      <option>5 seconds</option><option>10 seconds</option>
+      <option>15 seconds</option><option>30 seconds</option>
+      <option>60 seconds</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Visual style</label>
+     <select id="style">
+      <option>Cinematic</option><option>Photorealistic</option>
+      <option>Documentary</option><option>Science fiction</option>
+      <option>Animation</option><option>Nature</option>
+     </select>
+    </div>
+   </div>
+   <div class="field">
+    <label>Camera movement</label>
+    <select id="camera">
+     <option>Automatic</option><option>Slow cinematic zoom</option>
+     <option>Tracking shot</option><option>Aerial movement</option>
+     <option>Static camera</option><option>Pan and tilt</option>
+    </select>
+   </div>
+   <button class="btn" onclick="createProject()">＋ Save video project</button>
+   <div class="notice">Video generation is not connected yet. This stage creates your project configuration only. An AI provider will be connected in a later stage.</div>
+  </div>
+
+  <div class="card">
+   <h2>Preview area</h2>
+   <div class="preview" id="preview">
+    <div class="preview-placeholder">🎬<br><br>Your media preview will appear here.</div>
+   </div>
+   <div class="field">
+    <label>Project summary</label>
+    <p class="muted" id="summary">Choose your settings and enter a prompt.</p>
+   </div>
+   <span class="badge">Project setup</span>
+  </div>
+ </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="page" id="projects">
+ <div class="hero"><h1>My projects</h1><p>Organize your video production work.</p></div>
+ <div id="projectList" class="card empty">No projects created yet.</div>
+ <button class="btn" onclick="showPage('create')">＋ Create project</button>
+</section>
+
+<!-- MEDIA -->
+<section class="page" id="media">
+ <div class="hero"><h1>Media library</h1><p>Choose reference images for your video projects.</p></div>
+ <div class="card">
+  <label class="upload" for="libraryFile">＋ Upload image to preview
+   <input id="libraryFile" type="file" accept="image/*" multiple hidden>
+  </label>
+  <div id="mediaList" class="grid" style="margin-top:20px"></div>
+  <p class="muted">Uploads are previews in this browser session. Permanent cloud storage is not connected yet.</p>
+ </div>
+</section>
+
+<!-- AUDIO -->
+<section class="page" id="audio">
+ <div class="hero"><h1>Voice & Audio Studio</h1><p>Prepare narration and soundtrack settings.</p></div>
+ <div class="grid">
+  <div class="card"><h3>🎙️ AI Voice Narration</h3>
+   <div class="field"><label>Narration script</label>
+   <textarea placeholder="Enter your documentary narration..."></textarea></div>
+   <div class="field"><label>Voice preference</label>
+   <select><option>Professional female</option><option>Professional male</option><option>Neutral narrator</option></select></div>
+   <button class="btn" onclick="alert('Voice engine will be connected in a later stage.')">Prepare narration</button>
+  </div>
+  <div class="card"><h3>🎵 Background music</h3>
+   <div class="field"><label>Music mood</label>
+   <select><option>Cinematic orchestral</option><option>Inspirational</option><option>Ambient</option><option>Dramatic</option><option>Documentary</option></select></div>
+   <div class="field"><label>Sound effects</label>
+   <select><option>Realistic sound effects</option><option>Nature ambience</option><option>Science fiction</option><option>None</option></select></div>
+   <button class="btn" onclick="alert('Music generation will be connected in a later stage.')">Prepare soundtrack</button>
+  </div>
+ </div>
+ <div class="notice">Audio generation and mixing engines are not connected yet.</div>
+</section>
+
+<!-- SUBTITLES -->
+<section class="page" id="subtitles">
+ <div class="hero"><h1>Subtitle Studio</h1><p>Configure subtitles for your video.</p></div>
+ <div class="card">
+  <div class="field"><label>Subtitle language</label>
+   <select><option>English</option><option>Malayalam</option><option>Arabic</option><option>Hindi</option></select>
+  </div>
+  <div class="field"><label>Subtitle appearance</label>
+   <select><option>Clean white captions</option><option>Bold cinematic captions</option><option>Minimal captions</option></select>
+  </div>
+  <div class="field"><label>Manual subtitle text</label>
+   <textarea placeholder="Enter subtitle text here..."></textarea>
+  </div>
+  <button class="btn" onclick="alert('Automatic transcription will be connected in a later stage.')">Prepare subtitles</button>
+  <div class="notice">Automatic speech recognition and subtitle timing are not connected yet.</div>
+ </div>
+</section>
+
+<!-- EXPORT -->
+<section class="page" id="export">
+ <div class="hero"><h1>Export studio</h1><p>Configure your intended video output.</p></div>
+ <div class="card">
+  <div class="formgrid">
+   <div class="field"><label>Resolution</label>
+    <select><option>1080p Full HD</option><option>4K UHD</option><option>720p HD</option></select>
+   </div>
+   <div class="field"><label>Format</label>
+    <select><option>MP4</option><option>WebM</option></select>
+   </div>
+   <div class="field"><label>Platform</label>
+    <select><option>YouTube Shorts</option><option>YouTube Landscape</option><option>Instagram Reels</option></select>
+   </div>
+   <div class="field"><label>Aspect ratio</label>
+    <select><option>9:16</option><option>16:9</option><option>1:1</option></select>
+   </div>
+  </div>
+  <button class="btn" onclick="alert('Video rendering and export will be connected in a later stage.')">Prepare export</button>
+  <div class="notice">Final video rendering and 4K encoding are not connected yet.</div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <div class="hero"><h1>Workspace settings</h1><p>Personal studio configuration.</p></div>
+ <div class="card">
+  <h3>Studio preferences</h3>
+  <p>Workspace name: AI Video Studio</p>
+  <p>Edition: Personal</p>
+  <p>Deployment: Cloudflare Workers</p>
+  <p>Source code: GitHub</p>
+  <p>Interface: Browser-based</p>
+  <div class="notice">AI service credentials and backend security will be configured during integration.</div>
+ </div>
+</section>
+
 </div>
-<section class="card" style="margin-top:25px">
-<h3>New video project</h3>
-<textarea placeholder="Describe the video you want to create..."></textarea>
-<button onclick="alert('Video generation will be connected in the next development stage.')">Create project</button>
-</section>
+<footer>AI Video Studio · Personal Workspace · Browser Edition</footer>
 </main>
-<footer>AI Video Studio · Personal Edition · 2026</footer>
+</div>
+
+<script>
+let currentMode='text';
+let projects=[];
+let mediaURLs=[];
+
+function showPage(page,mode){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ const target=document.getElementById(page);
+ if(target)target.classList.add('active');
+ const nav=document.querySelector('[data-page="'+page+'"]');
+ if(nav)nav.classList.add('active');
+ if(page==='create' && mode)setMode(mode);
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.nav button').forEach(button=>{
+ button.addEventListener('click',()=>showPage(button.dataset.page));
+});
+
+function setMode(mode){
+ currentMode=mode;
+ document.getElementById('textMode').classList.toggle('active',mode==='text');
+ document.getElementById('imageMode').classList.toggle('active',mode==='image');
+ document.getElementById('imageUpload').style.display=mode==='image'?'block':'none';
+ document.getElementById('prompt').placeholder=mode==='image'
+ ?'Describe how the uploaded image should move and animate...'
+ :'Describe your scene, camera movement, lighting and atmosphere...';
+}
+
+function createProject(){
+ const name=document.getElementById('projectName').value.trim();
+ const prompt=document.getElementById('prompt').value.trim();
+ if(!name||!prompt){
+  alert('Please enter a project name and video prompt.');
+  return;
+ }
+ const project={
+  name,prompt,mode:currentMode,
+  ratio:document.getElementById('ratio').value,
+  resolution:document.getElementById('resolution').value,
+  duration:document.getElementById('duration').value,
+  style:document.getElementById('style').value
+ };
+ projects.push(project);
+ document.getElementById('projectCount').textContent=projects.length;
+ renderProjects();
+ document.getElementById('summary').textContent=
+  project.style+' · '+project.ratio+' · '+project.resolution+' · '+project.duration;
+ alert('Project configuration created. AI video generation is not connected yet.');
+}
+
+function renderProjects(){
+ const list=document.getElementById('projectList');
+ const recent=document.getElementById('recentProjects');
+ const html=projects.map((p,i)=>
+  '<div class="project"><div><strong>'+escapeHTML(p.name)+'</strong>'+
+  '<p class="muted">'+escapeHTML(p.mode)+' · '+escapeHTML(p.ratio)+
+  ' · '+escapeHTML(p.resolution)+'</p></div><span class="badge">Setup saved</span></div>'
+ ).join('');
+ list.className='card';
+ list.innerHTML=html;
+ recent.className='card';
+ recent.innerHTML=html;
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function previewImage(file,container){
+ if(!file||!file.type.startsWith('image/'))return;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  container.innerHTML='<img src="'+e.target.result+'" alt="Image preview">';
+ };
+ reader.readAsDataURL(file);
+}
+
+document.getElementById('imageFile').addEventListener('change',e=>{
+ previewImage(e.target.files[0],document.getElementById('preview'));
+});
+
+document.getElementById('libraryFile').addEventListener('change',e=>{
+ const list=document.getElementById('mediaList');
+ Array.from(e.target.files).forEach(file=>{
+  if(!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file);
+  mediaURLs.push(url);
+  const item=document.createElement('div');
+  item.className='card';
+  const img=document.createElement('img');
+  img.src=url;
+  img.style.width='100%';
+  img.style.borderRadius='8px';
+  img.alt=file.name;
+  const caption=document.createElement('p');
+  caption.textContent=file.name;
+  item.append(img,caption);
+  list.append(item);
+ });
+});
+</script>
 </body>
 </html>
